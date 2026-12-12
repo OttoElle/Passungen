@@ -1,0 +1,171 @@
+/* Technischer, ruhiger Look wie ShaftCheck: neutrale Grautöne, ein Akzent, kleine Radien, Plex Sans/Mono */
+:root {
+  --bg: #f2f3f5;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --text: #15191e;
+  --muted: #5c6672;
+  --border: #d5d9df;
+  --border-strong: #b7bec8;
+  --accent: #0d4f9e;
+  --accent-soft: #e8eff8;
+  --ok: #17703f;
+  --ok-soft: #e4f2ea;
+  --fail: #b42318;
+  --fail-soft: #fbeceb;
+  --warn: #8a5a00;
+  --warn-soft: #fdf4dc;
+  --na: #5b3f9e;
+  --na-soft: #efeaf8;
+  /* Toleranzfelder */
+  --bohrung: #0d4f9e;
+  --bohrung-soft: #d7e4f4;
+  --welle: #a2530c;
+  --welle-soft: #f6e3cf;
+  --radius: 4px;
+  --mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  color-scheme: light;
+  font-family: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); }
+h1, h2, h3, h4 { line-height: 1.25; margin: 0 0 0.75rem; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; margin-top: 1.25rem; }
+a { color: var(--accent); }
+.mono { font-family: var(--mono); }
+
+.layout { min-height: 100vh; display: flex; flex-direction: column; }
+.topbar { display: flex; align-items: center; gap: 1.25rem; padding: 0.55rem 1rem; background: #1c2530; border-bottom: 3px solid var(--accent); color: #c9d1db; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 0.7rem; color: #fff; font-weight: 700; text-decoration: none; }
+.brand-sub { font-weight: 400; font-size: 0.88rem; color: #aab4c0; }
+.logo { font-family: var(--mono); font-weight: 600; letter-spacing: 0.04em; border: 1.5px solid #8b96a3; padding: 0.1rem 0.6rem; }
+.nav { display: flex; gap: 1rem; flex-wrap: wrap; }
+.nav a { color: #c9d1db; text-decoration: none; padding: 0.2rem 0; border-bottom: 2px solid transparent; font-size: 0.95rem; }
+.nav a:hover { color: #fff; }
+.nav a.aktiv { color: #fff; font-weight: 600; border-bottom-color: #fff; }
+@media (max-width: 900px) { .brand-sub { display: none; } }
+.content { flex: 1; width: 100%; max-width: 1440px; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
+.footer { padding: 1rem; text-align: center; color: var(--muted); font-size: 0.8rem; }
+
+.page-head { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.page-head h1 { margin: 0; }
+.page-head .muted { font-size: 1rem; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1rem; }
+.card > h2 { display: flex; align-items: baseline; gap: 0.6rem; flex-wrap: wrap; }
+.card-sub { font-family: var(--mono); font-weight: 400; font-size: 0.9rem; color: var(--muted); }
+
+.eingaben { display: flex; gap: 1rem 1.5rem; flex-wrap: wrap; align-items: flex-end; }
+.field { min-width: 0; }
+.field > label, .field > .label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 0.25rem; }
+.field-input { display: flex; align-items: center; gap: 0.4rem; }
+.unit { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+.hint { color: var(--muted); font-size: 0.83rem; margin: 0.3rem 0 0; }
+.muted { color: var(--muted); }
+.error { color: var(--fail); }
+
+input, select, button { font: inherit; color: inherit; }
+input, select { padding: 0.4rem 0.55rem; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); min-width: 0; }
+input:focus, select:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input.invalid { border-color: var(--fail); background: var(--fail-soft); }
+input.zahl { width: 7.5rem; font-family: var(--mono); text-align: right; }
+select.kennung { width: 4.6rem; font-family: var(--mono); }
+select.grad { width: 4.2rem; font-family: var(--mono); }
+
+button { padding: 0.4rem 0.8rem; border: 1px solid var(--border); background: var(--surface); border-radius: 6px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); }
+button:disabled { opacity: 0.45; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.link { border: none; background: none; padding: 0; color: var(--accent); text-decoration: underline; font-weight: 600; }
+
+.segment { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.segment button { border: none; border-radius: 0; border-right: 1px solid var(--border); }
+.segment button:last-child { border-right: none; }
+.segment button.aktiv { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+.chips { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+.chip { border-radius: 999px; font-size: 0.83rem; padding: 0.2rem 0.65rem; font-family: var(--mono); }
+.chip.aktiv { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 600; }
+.chip.bevorzugt { font-weight: 600; border-color: var(--border-strong); }
+.chip-gruppe { display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 0.35rem 0.6rem; align-items: center; }
+.chip-gruppe .basis { font-family: var(--mono); font-weight: 600; font-size: 0.9rem; }
+
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+.num, th.num, td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; font-family: var(--mono); }
+tr.klickbar { cursor: pointer; }
+tr.klickbar:hover td { background: var(--surface-2); }
+
+.badge { display: inline-block; padding: 0.1rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; white-space: nowrap; letter-spacing: 0.02em; }
+.badge.spiel { background: var(--ok-soft); color: var(--ok); }
+.badge.uebergang { background: var(--warn-soft); color: var(--warn); }
+.badge.uebermass { background: var(--fail-soft); color: var(--fail); }
+.badge.info { background: var(--accent-soft); color: var(--accent); }
+.badge.leise { background: var(--bg); color: var(--muted); }
+
+.result-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.75rem; margin-bottom: 0.75rem; }
+.result-card { border-radius: var(--radius); padding: 0.75rem 0.9rem; border: 1px solid var(--border); background: var(--surface-2); }
+.result-label { font-size: 0.83rem; color: var(--muted); }
+.result-value { font-size: 1.6rem; font-weight: 700; font-variant-numeric: tabular-nums; font-family: var(--mono); }
+.result-value small { font-size: 0.85rem; font-weight: 400; color: var(--muted); margin-left: 0.25rem; }
+.result-card.spiel .result-value { color: var(--ok); }
+.result-card.uebermass .result-value { color: var(--fail); }
+.result-ref { font-size: 0.78rem; color: var(--muted); }
+
+.notes { padding: 0; list-style: none; margin: 0.75rem 0 0; }
+.notes li { padding: 0.45rem 0.7rem; border-radius: 6px; margin-bottom: 0.35rem; font-size: 0.88rem; }
+.notes li.info { background: var(--accent-soft); }
+.notes li.warn { background: var(--warn-soft); color: var(--warn); }
+
+.zwei-spalten { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 1000px) { .zwei-spalten { grid-template-columns: minmax(0, 1fr); } }
+
+/* Toleranzfeldbild */
+.feldbild { width: 100%; height: auto; display: block; }
+.feldbild text { font-size: 11px; fill: var(--muted); font-family: 'IBM Plex Sans', sans-serif; }
+.feldbild .gitter { stroke: var(--border); stroke-width: 1; }
+.feldbild .achse { stroke: var(--muted); stroke-width: 1; }
+.feldbild .null { stroke: var(--text); stroke-width: 1.5; }
+.feldbild .null-text { fill: var(--text); font-weight: 600; }
+.feldbild .feld.bohrung { fill: var(--bohrung-soft); stroke: var(--bohrung); stroke-width: 1.5; }
+.feldbild .feld.welle { fill: var(--welle-soft); stroke: var(--welle); stroke-width: 1.5; }
+.feldbild .feld.blass { opacity: 0.45; }
+.feldbild .feld-name { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+.feldbild .feld-name.bohrung { fill: var(--bohrung); }
+.feldbild .feld-name.welle { fill: var(--welle); }
+.feldbild .wert { font-family: var(--mono); fill: var(--text); font-size: 11px; }
+.feldbild .mass { stroke: var(--text); stroke-width: 1; fill: none; }
+.feldbild .mass-pfeil { fill: var(--text); }
+.feldbild .mass-text { fill: var(--text); font-size: 11.5px; font-weight: 600; }
+.feldbild .mass-text.spiel { fill: var(--ok); }
+.feldbild .mass-text.uebermass { fill: var(--fail); }
+.feldbild .klick { cursor: pointer; }
+.feldbild .klick:hover .feld { stroke-width: 2.5; }
+.feldbild .band { fill: var(--ok-soft); stroke: var(--ok); stroke-dasharray: 4 3; }
+.legend { display: flex; gap: 1rem; flex-wrap: wrap; font-size: 0.82rem; color: var(--muted); margin-top: 0.4rem; }
+.legend i { display: inline-block; width: 12px; height: 12px; vertical-align: -1px; margin-right: 0.35rem; border-radius: 2px; border: 1.5px solid; }
+.legend i.bohrung { background: var(--bohrung-soft); border-color: var(--bohrung); }
+.legend i.welle { background: var(--welle-soft); border-color: var(--welle); }
+
+/* Spiel-Balken in Tabellen */
+.balken { width: 180px; height: 18px; display: block; }
+.balken .band { fill: var(--ok-soft); }
+.balken .null { stroke: var(--text); stroke-width: 1; }
+.balken .p { fill: var(--accent); }
+
+.angabe { display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; font-family: var(--mono); background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px; padding: 0.4rem 0.6rem; }
+.angabe code { font-family: var(--mono); font-size: 0.95rem; }
+
+/* Feinschliff */
+th.num { font-family: inherit; }
+.badge { font-family: 'IBM Plex Sans', system-ui, sans-serif; }
+.feldbild .mass-text, .feldbild .wert, .feldbild .null-text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.result-cards { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
+select.breit { width: 5.5rem; font-family: var(--mono); }
