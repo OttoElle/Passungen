@@ -5,7 +5,7 @@ Gestaltung und Technik wie [ShaftCheck](https://github.com/OttoElle/ShaftCheck):
 
 | Ansicht | Inhalt |
 | --- | --- |
-| **Passung** | Nennmaß und Toleranzklassen für Bohrung und Welle (Einheitsbohrung, Einheitswelle oder frei). Maßstäbliches Bild der Toleranzfelder mit Höchst-/Mindestspiel bzw. -übermaß, Passungsart, Passtoleranz, Grenzmaße, Toleranzmitte fürs CAD, Zeichnungsangabe zum Kopieren (optional mit Hüllbedingung Ⓔ), typische Anwendung. Überblick über alle bewährten Passungen zur gewählten Basis (Bild 12/13), per Klick übernehmbar. |
+| **Passungsübersicht** (Start) | Nennmaß und IT für Bohrung und Welle eingeben: alle Toleranzfelder A … ZC und a … zc im gleichen Maßstab, mit Tabelle; Bohrung und Welle per Klick wählen. Darunter die Passung: Maßstäbliches Bild der Toleranzfelder mit Höchst-/Mindestspiel bzw. -übermaß, Passungsart, Passtoleranz, Grenzmaße, Toleranzmitte fürs CAD, Zeichnungsangabe zum Kopieren (optional mit Hüllbedingung Ⓔ), typische Anwendung. Überblick über alle bewährten Passungen zur gewählten Basis (Bild 12/13), per Klick übernehmbar. |
 | **Passung finden** | Aus zulässigem kleinstem und größtem Spiel (negativ = Übermaß) alle Passungen, die vollständig im Bereich liegen (Anhang B.4), sortiert nach bevorzugten Passungen, Toleranzklassen erster Wahl und Ausnutzung der Spanne. |
 | **Toleranzklassen** | Lage aller Toleranzfelder für allgemeine Zwecke (Bild 10/11) für ein Nennmaß, mit Tabelle der Abmaße und Grenzmaße. |
 

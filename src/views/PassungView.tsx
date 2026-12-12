@@ -1,43 +1,49 @@
 import { useState } from 'react'
-import { bereichText, klasseText, NENNMASS_MAX, parseKlasse, type Toleranzklasse } from '../norm/iso286.ts'
-import { ANWENDUNG, PASSUNGEN_EINHEITSBOHRUNG, PASSUNGEN_EINHEITSWELLE, rangKlasse } from '../norm/katalog.ts'
+import {
+  bereichText,
+  GRADE,
+  grenzabmasse,
+  grundtoleranz,
+  KENNUNGEN_WELLE,
+  klasseText,
+  NENNMASS_MAX,
+  parseKlasse,
+  type Art,
+  type Grad,
+  type Grenzabmasse,
+  type Toleranzklasse,
+} from '../norm/iso286.ts'
+import { ANWENDUNG, gradeFuer, PASSUNGEN_EINHEITSBOHRUNG, PASSUNGEN_EINHEITSWELLE, rangKlasse } from '../norm/katalog.ts'
 import { ART_TEXT, istBewaehrt, passung, type Passung, type System } from '../norm/passung.ts'
 import { ersetze } from '../route.ts'
 import { FeldBild, type Feld } from '../ui/FeldBild.tsx'
 import { abmassMm, leseZahl, mass, nenn, um, umBetrag } from '../ui/format.ts'
-import { KlassenWahl } from '../ui/KlassenWahl.tsx'
 
-const SYSTEME: { key: System; text: string }[] = [
-  { key: 'bohrung', text: 'Einheitsbohrung' },
-  { key: 'welle', text: 'Einheitswelle' },
-  { key: 'frei', text: 'Frei' },
-]
+const AUSSCHNITT_KERN = ['d', 'e', 'ef', 'f', 'fg', 'g', 'h', 'js', 'j', 'k', 'm', 'n', 'p', 'r', 's', 't', 'u']
 
 export function PassungView({ params }: { params: URLSearchParams }) {
   const n = leseZahl(params.get('n') ?? '25')
-  const system = (['bohrung', 'welle', 'frei'].includes(params.get('s') ?? '') ? params.get('s') : 'bohrung') as System
   const bohrung = parseKlasse(params.get('b') ?? '') ?? parseKlasse('H7')!
   const welle = parseKlasse(params.get('w') ?? '') ?? parseKlasse('g6')!
+  const ausschnitt = params.get('a') === 'kern' ? 'kern' : 'alle'
   const nText = params.get('n') ?? '25'
 
-  const setze = (p: Partial<{ n: string; s: System; b: Toleranzklasse; w: Toleranzklasse }>) => {
-    const s = p.s ?? system
-    let b = p.b ?? bohrung
-    let w = p.w ?? welle
-    if (s === 'bohrung' && b.kennung !== 'H') b = { ...b, kennung: 'H' }
-    if (s === 'welle' && w.kennung !== 'h') w = { ...w, kennung: 'h' }
-    ersetze('passung', { n: p.n ?? nText, s, b: klasseText(b), w: klasseText(w) })
+  const setze = (p: Partial<{ n: string; b: Toleranzklasse; w: Toleranzklasse; a: string }>) => {
+    const b = p.b ?? bohrung
+    const w = p.w ?? welle
+    ersetze('passung', { n: p.n ?? nText, b: klasseText(b), w: klasseText(w), a: p.a ?? ausschnitt })
   }
 
   const nGueltig = n > 0 && n <= NENNMASS_MAX
   const erg = nGueltig ? passung(n, bohrung, welle) : null
   const text = `${klasseText(bohrung)}/${klasseText(welle)}`
+  const system: System = bohrung.kennung === 'H' || welle.kennung !== 'h' ? 'bohrung' : 'welle'
 
   return (
     <>
       <div className="page-head">
-        <h1>Passung</h1>
-        <span className="muted">Toleranzfelder, Spiel und Übermaß nach ISO 286-1</span>
+        <h1>Passungsübersicht</h1>
+        <span className="muted">alle Toleranzfelder für Nennmaß und Grundtoleranzgrad nach ISO 286-1</span>
       </div>
 
       <div className="card">
@@ -45,33 +51,47 @@ export function PassungView({ params }: { params: URLSearchParams }) {
           <div className="field">
             <label htmlFor="nenn">Nennmaß</label>
             <div className="field-input">
-              <input
-                id="nenn"
-                className={`zahl${nGueltig ? '' : ' invalid'}`}
-                inputMode="decimal"
-                value={nText}
-                onChange={(e) => setze({ n: e.target.value })}
-              />
+              <input id="nenn" className={`zahl${nGueltig ? '' : ' invalid'}`} inputMode="decimal" value={nText} onChange={(e) => setze({ n: e.target.value })} />
               <span className="unit">mm</span>
             </div>
           </div>
+          <GradWahl id="itb" label="IT Bohrung" wert={bohrung.grad} onChange={(g) => setze({ b: { ...bohrung, grad: g } })} />
+          <GradWahl id="itw" label="IT Welle" wert={welle.grad} onChange={(g) => setze({ w: { ...welle, grad: g } })} />
           <div className="field">
-            <span className="label">Passungssystem</span>
+            <span className="label">Gleicher Grad</span>
             <div className="segment">
-              {SYSTEME.map((s) => (
-                <button key={s.key} className={system === s.key ? 'aktiv' : ''} onClick={() => setze({ s: s.key })}>
-                  {s.text}
+              {(['5', '6', '7', '8', '9', '11'] as Grad[]).map((g) => (
+                <button key={g} className={bohrung.grad === g && welle.grad === g ? 'aktiv' : ''} onClick={() => setze({ b: { ...bohrung, grad: g }, w: { ...welle, grad: g } })}>
+                  IT{g}
                 </button>
               ))}
             </div>
           </div>
-          <KlassenWahl art="bohrung" label="Bohrung" wert={bohrung} festeKennung={system === 'bohrung' ? 'H' : undefined} onChange={(b) => setze({ b })} />
-          <KlassenWahl art="welle" label="Welle" wert={welle} festeKennung={system === 'welle' ? 'h' : undefined} onChange={(w) => setze({ w })} />
+          <div className="field">
+            <span className="label">Grundabmaße</span>
+            <div className="segment">
+              <button className={ausschnitt === 'alle' ? 'aktiv' : ''} onClick={() => setze({ a: 'alle' })}>
+                Alle A … ZC
+              </button>
+              <button className={ausschnitt === 'kern' ? 'aktiv' : ''} onClick={() => setze({ a: 'kern' })}>
+                Gebräuchlich D … U
+              </button>
+            </div>
+          </div>
         </div>
         <p className="hint">
-          {nGueltig ? `Nennmaßbereich ${bereichText(n)} (Grundtoleranzen), ${bereichText(n, true)} (Grundabmaße).` : `Nennmaß zwischen 0 und ${NENNMASS_MAX} mm eingeben.`}
+          {nGueltig
+            ? `Nennmaßbereich ${bereichText(n)} (Grundtoleranzen), ${bereichText(n, true)} (Grundabmaße). IT${bohrung.grad} = ${grundtoleranzText(bohrung.grad, n)}, IT${welle.grad} = ${grundtoleranzText(welle.grad, n)}. Bohrung und Welle per Klick auf ein Feld oder eine Tabellenzeile wählen.`
+            : `Nennmaß zwischen 0 und ${NENNMASS_MAX} mm eingeben.`}
         </p>
       </div>
+
+      {nGueltig && (
+        <>
+          <AlleFelder n={n} art="bohrung" grad={bohrung.grad} aktiv={bohrung.kennung} ausschnitt={ausschnitt} bereich={gemeinsam(n, bohrung.grad, welle.grad, ausschnitt)} onWahl={(k) => setze({ b: { ...bohrung, kennung: k } })} />
+          <AlleFelder n={n} art="welle" grad={welle.grad} aktiv={welle.kennung} ausschnitt={ausschnitt} bereich={gemeinsam(n, bohrung.grad, welle.grad, ausschnitt)} onWahl={(k) => setze({ w: { ...welle, kennung: k } })} />
+        </>
+      )}
 
       {erg && !erg.ok && (
         <div className="card">
@@ -79,8 +99,141 @@ export function PassungView({ params }: { params: URLSearchParams }) {
         </div>
       )}
       {erg && erg.ok && <Ergebnis p={erg.wert} text={text} />}
+      {nGueltig && (
+        <div className="zwei-gleich">
+          <Tabelle n={n} art="bohrung" grad={bohrung.grad} aktiv={bohrung.kennung} onWahl={(k) => setze({ b: { ...bohrung, kennung: k } })} />
+          <Tabelle n={n} art="welle" grad={welle.grad} aktiv={welle.kennung} onWahl={(k) => setze({ w: { ...welle, kennung: k } })} />
+        </div>
+      )}
       {nGueltig && <Uebersicht n={n} system={system} bohrung={bohrung} welle={welle} onWahl={(b, w) => setze({ b, w })} />}
     </>
+  )
+}
+
+function grundtoleranzText(g: Grad, n: number): string {
+  const it = grundtoleranz(g, n)
+  return it == null ? 'nicht festgelegt' : `${umBetrag(it)} µm`
+}
+
+function GradWahl({ id, label, wert, onChange }: { id: string; label: string; wert: Grad; onChange: (g: Grad) => void }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} className="breit" value={wert} onChange={(e) => onChange(e.target.value as Grad)}>
+        {GRADE.map((g) => (
+          <option key={g} value={g}>
+            IT{g}
+          </option>
+        ))}
+      </select>
+    </div>
+  )
+}
+
+function klassenFuer(n: number, art: Art, grad: Grad, ausschnitt: string) {
+  const kennungen = KENNUNGEN_WELLE.filter((k) => ausschnitt !== 'kern' || AUSSCHNITT_KERN.includes(k)).map((k) => (art === 'bohrung' ? k.toUpperCase() : k))
+  const ok: { k: string; g: Grenzabmasse; teil2: boolean }[] = []
+  const fehlt: string[] = []
+  for (const k of kennungen) {
+    const r = grenzabmasse(n, { art, kennung: k, grad })
+    if (r.ok) ok.push({ k, g: r.wert, teil2: gradeFuer(art, k).includes(grad) })
+    else fehlt.push(k)
+  }
+  return { ok, fehlt }
+}
+
+/** Wertebereich über Bohrungen und Wellen, damit beide Bilder denselben Maßstab haben. */
+function gemeinsam(n: number, gb: Grad, gw: Grad, ausschnitt: string): [number, number] {
+  const alle = [...klassenFuer(n, 'bohrung', gb, ausschnitt).ok, ...klassenFuer(n, 'welle', gw, ausschnitt).ok].flatMap((x) => [x.g.oben, x.g.unten])
+  return [Math.min(0, ...alle), Math.max(0, ...alle)]
+}
+
+function AlleFelder({
+  n,
+  art,
+  grad,
+  aktiv,
+  ausschnitt,
+  bereich,
+  onWahl,
+}: {
+  n: number
+  art: Art
+  grad: Grad
+  aktiv: string
+  ausschnitt: string
+  bereich: [number, number]
+  onWahl: (k: string) => void
+}) {
+  const { ok, fehlt } = klassenFuer(n, art, grad, ausschnitt)
+  const felder: Feld[] = ok.map(({ k, g, teil2 }) => ({
+    id: k,
+    name: k,
+    art,
+    oben: g.oben,
+    unten: g.unten,
+    aktiv: k === aktiv,
+    gestrichelt: !teil2,
+  }))
+  return (
+    <div className="card">
+      <h2>
+        {art === 'bohrung' ? 'Bohrungen' : 'Wellen'} <span className="card-sub">IT{grad} · Ø{nenn(n)}</span>
+      </h2>
+      {felder.length > 0 ? (
+        <FeldBild nennmass={n} felder={felder} breite={1200} hoehe={340} feldBreiteMax={34} onFeld={onWahl} bereich={bereich} />
+      ) : (
+        <p className="muted">Für IT{grad} ist hier keine Toleranzklasse festgelegt.</p>
+      )}
+      <p className="hint">
+        Ausgewählt: <strong className="mono">{aktiv}{grad}</strong>. Bohrungen und Wellen im gleichen Maßstab. Gestrichelt: nach ISO 286-1 berechnet, in ISO 286-2 nicht tabelliert.
+        {fehlt.length > 0 && ` Nicht festgelegt für IT${grad} bei diesem Nennmaß: ${fehlt.join(', ')}.`}
+      </p>
+    </div>
+  )
+}
+
+function Tabelle({ n, art, grad, aktiv, onWahl }: { n: number; art: Art; grad: Grad; aktiv: string; onWahl: (k: string) => void }) {
+  const { ok } = klassenFuer(n, art, grad, 'alle')
+  const [o, u] = art === 'bohrung' ? ['ES', 'EI'] : ['es', 'ei']
+  return (
+    <div className="card">
+      <h2>
+        {art === 'bohrung' ? 'Bohrungen' : 'Wellen'} <span className="card-sub">IT{grad} · Ø{nenn(n)}</span>
+      </h2>
+      <div className="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Klasse</th>
+              <th className="num">{o} µm</th>
+              <th className="num">{u} µm</th>
+              <th className="num">Höchstmaß</th>
+              <th className="num">Mindestmaß</th>
+              <th className="num">Mitte</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ok.map(({ k, g }) => (
+              <tr key={k} className={`klickbar${k === aktiv ? ' gewaehlt' : ''}`} onClick={() => onWahl(k)}>
+                <td className="mono">
+                  <strong>
+                    {k}
+                    {grad}
+                  </strong>{' '}
+                  <RangBadge text={`${k}${grad}`} />
+                </td>
+                <td className="num">{um(g.oben)}</td>
+                <td className="num">{um(g.unten)}</td>
+                <td className="num">{mass(n, g.oben)}</td>
+                <td className="num">{mass(n, g.unten)}</td>
+                <td className="num">{mass(n, (g.oben + g.unten) / 2)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
   )
 }
 

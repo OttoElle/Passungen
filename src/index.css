@@ -169,3 +169,11 @@ th.num { font-family: inherit; }
 .feldbild .mass-text, .feldbild .wert, .feldbild .null-text { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
 .result-cards { grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); }
 select.breit { width: 5.5rem; font-family: var(--mono); }
+.feldbild .feld.aktiv { stroke-width: 3; }
+.feldbild .feld.bohrung.aktiv { fill: #9fbfe6; }
+.feldbild .feld.welle.aktiv { fill: #ebbd8f; }
+.feldbild .feld.gestrichelt { stroke-dasharray: 3 2; }
+.feldbild .feld-name.aktiv { text-decoration: underline; font-size: 14px; }
+tr.gewaehlt td { background: var(--accent-soft); }
+.zwei-gleich { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: start; }
+@media (max-width: 1000px) { .zwei-gleich { grid-template-columns: minmax(0, 1fr); } }

@@ -4,7 +4,7 @@ import { PassungView } from './views/PassungView.tsx'
 import { VorschlagView } from './views/VorschlagView.tsx'
 
 const NAV: { key: Ansicht; text: string }[] = [
-  { key: 'passung', text: 'Passung' },
+  { key: 'passung', text: 'Passungsübersicht' },
   { key: 'vorschlag', text: 'Passung finden' },
   { key: 'klassen', text: 'Toleranzklassen' },
 ]
