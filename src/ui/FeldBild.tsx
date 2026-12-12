@@ -8,6 +8,8 @@ export interface Feld {
   oben: number
   unten: number
   blass?: boolean
+  aktiv?: boolean
+  gestrichelt?: boolean
   unterschrift?: { text: string; klasse?: string }
 }
 
@@ -33,6 +35,8 @@ interface Props {
   feldBreiteMax?: number
   onFeld?: (id: string) => void
   titel?: string
+  /** gemeinsamer Wertebereich in µm, z. B. für Bohrung und Welle im gleichen Maßstab */
+  bereich?: [number, number]
 }
 
 function schritt(spanne: number): number {
@@ -43,12 +47,12 @@ function schritt(spanne: number): number {
 }
 
 /** Toleranzfelder relativ zur Nulllinie, maßstäblich in µm. */
-export function FeldBild({ felder, nennmass, bemassungen = [], hoehe = 360, breite = 720, feldBreiteMax = 120, onFeld, titel }: Props) {
+export function FeldBild({ felder, nennmass, bemassungen = [], hoehe = 360, breite = 720, feldBreiteMax = 120, onFeld, titel, bereich }: Props) {
   const L = 62
   const R = 24
   const T = 22
   const B = felder.some((f) => f.unterschrift) ? 44 : 26
-  const werte = [0, ...felder.flatMap((f) => [f.oben, f.unten])]
+  const werte = [0, ...felder.flatMap((f) => [f.oben, f.unten]), ...(bereich ?? [])]
   let lo = Math.min(...werte)
   let hi = Math.max(...werte)
   if (hi - lo < 1e-9) hi = lo + 1
@@ -92,9 +96,10 @@ export function FeldBild({ felder, nennmass, bemassungen = [], hoehe = 360, brei
         const g = (
           <g key={f.id} className={onFeld ? 'klick' : undefined} onClick={onFeld ? () => onFeld(f.id) : undefined}>
             <title>{onFeld ? `${f.name} auswählen` : `${f.name}: ${um(f.oben)} / ${um(f.unten)} µm`}</title>
-            <rect className={`feld ${f.art}${f.blass ? ' blass' : ''}`} x={x0} y={yo} width={fb} height={h} />
+            <rect className={`feld ${f.art}${f.blass ? ' blass' : ''}${f.aktiv ? ' aktiv' : ''}${f.gestrichelt ? ' gestrichelt' : ''}`} x={x0} y={yo} width={fb} height={h} />
             {!(n > 24 && f.blass) && <text
-              className={`feld-name ${f.art}`}
+              className={`feld-name ${f.art}${f.aktiv ? ' aktiv' : ''}`}
+              style={n > 20 ? { fontSize: 11 } : undefined}
               x={xMitte(i)}
               y={innen ? (yo + yu) / 2 + 4.5 : f.oben >= 0 || f.unten > 0 ? yo - 6 : yu + 15}
               textAnchor="middle"
